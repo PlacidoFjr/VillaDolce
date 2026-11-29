@@ -35,6 +35,20 @@ def bar_elements():
         elements.append(f'<p style="left:700px;top:{y+120}px;width:330px;height:50px;font-size:30px;line-height:1.4;font-weight:700">R$ 38,00</p>')
     return elements
 
+def bombons_elements():
+    elements=[circular_photo('bombons.png',1460)]
+    elements.append('<p style="left:700px;top:1460px;width:330px;height:90px;font-size:34px;line-height:1.2;font-weight:700">Bombons e copinhos</p>')
+    for i,flavor in enumerate(['Bombom de uva','Copinho de limão','Copinho de maracujá','Copinho de brigadeiro','Copinho de morango']):
+        y=1560+i*60
+        elements.append(f'<p style="left:700px;top:{y}px;width:210px;height:60px;font-size:26px;line-height:1.1">{flavor}</p>')
+        elements.append(f'<p style="left:925px;top:{y}px;width:110px;height:60px;font-size:22px;line-height:1.3">R$ ______</p>')
+    return elements
+
+def row_y(page,row):
+    if page==2:
+        return [200,600,880,1150][row]
+    return 230+row*520 if len(PAGES[page])==3 else 200+row*400
+
 header=['<!doctype html><html><head><meta charset="utf-8"><style>',
  'body{margin:0}section{width:1080px;height:1920px;position:relative;background:#f7e6d6;overflow:hidden}p{position:absolute;margin:0;font-family:DM Sans,Arial;color:#8f7e6d;letter-spacing:0}',
  '</style></head><body>']
@@ -45,7 +59,7 @@ for pi,items in enumerate(PAGES):
         if pi==2 and ri==0:
             parts.extend(bar_elements())
             continue
-        y=(230+ri*520) if len(items)==3 else (200+ri*400)
+        y=row_y(pi,ri)
         x=700 if photo else 520
         width=330 if photo else 510
         if photo:
@@ -56,6 +70,8 @@ for pi,items in enumerate(PAGES):
         parts.append(f'<p style="left:{x}px;top:{y}px;width:{width}px;height:108px;font-size:38px;line-height:1.2;font-weight:700">{html.escape(name)}</p>')
         parts.append(f'<p style="left:{x}px;top:{y+114}px;width:{width}px;height:92px;font-size:28px;line-height:1.25">{html.escape(desc)}</p>')
         parts.append(f'<p style="left:{x}px;top:{y+218}px;width:{width}px;height:100px;font-size:30px;line-height:1.4;font-weight:700">{"<br>".join(html.escape(p) for p in prices)}</p>')
+    if pi==2:
+        parts.extend(bombons_elements())
     parts.append('</section>')
 parts.append('</body></html>')
 (OUT/'insercoes-modelo-original.html').write_text('\n'.join(parts),encoding='utf-8')
@@ -73,7 +89,7 @@ mega=single.replace(photo,mega_photo).replace('top:1000px','top:600px').replace(
 (OUT/'mega-bombom-insercao.html').write_text(mega,encoding='utf-8')
 for filename,page,row in [('palha-italiana',2,2),('naked-cake',1,2),('cake-donut',2,3)]:
     name,desc,prices,image=PAGES[page][row]
-    y=230+row*520 if len(PAGES[page])==3 else 200+row*400
+    y=row_y(page,row)
     encoded=base64.b64encode((OUT/'fotos'/image).read_bytes()).decode()
     item=single.replace(photo,encoded).replace('top:1000px',f'top:{y}px').replace('top:1114px',f'top:{y+114}px').replace('top:1218px',f'top:{y+218}px').replace('Lasanha à bolonhesa',html.escape(name)).replace('Travessa de 1,1 L.',html.escape(desc)).replace('R$ ______','<br>'.join(html.escape(p) for p in prices))
     (OUT/f'{filename}-insercao.html').write_text(item,encoding='utf-8')
@@ -88,4 +104,14 @@ for label,filename,y in [('Empadao','empadao-redondo.png',200),('Bolo com cobert
     (OUT/f'{Path(filename).stem}-correcao.html').write_text('\n'.join(header+section+['</body></html>']),encoding='utf-8')
 corrections.append('</body></html>')
 (OUT/'correcoes-barras-empadao-bolo.html').write_text('\n'.join(corrections),encoding='utf-8')
+neighbors=header+['<section data-document-role="page" data-label="Ajuste de presentes">']
+for row in [2,3]:
+    name,desc,prices,filename=PAGES[2][row]
+    y=row_y(2,row)
+    neighbors.append(circular_photo(filename,y))
+    neighbors.append(f'<p style="left:700px;top:{y}px;width:330px;height:108px;font-size:38px;line-height:1.2;font-weight:700">{html.escape(name)}</p>')
+    neighbors.append(f'<p style="left:700px;top:{y+114}px;width:330px;height:92px;font-size:28px;line-height:1.25">{html.escape(desc)}</p>')
+    neighbors.append(f'<p style="left:700px;top:{y+218}px;width:330px;height:60px;font-size:30px;line-height:1.4;font-weight:700">{html.escape(prices[0])}</p>')
+(OUT/'presentes-ajuste-bombons.html').write_text('\n'.join(neighbors+['</section></body></html>']),encoding='utf-8')
+(OUT/'bombons-insercao.html').write_text('\n'.join(header+['<section data-document-role="page" data-label="Bombons">']+bombons_elements()+['</section></body></html>']),encoding='utf-8')
 print('Created four editable right-column inserts; original sidebar remains untouched.')
