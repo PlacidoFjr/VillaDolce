@@ -11,11 +11,11 @@ PAGES=[
   ('Maracujá com chocolate','Mousse de maracujá com chocolate.',['1 L  R$ 80,00','2 L  R$ 150,00'],'maracuja.jpg')],
  [('Pudim','Com calda de caramelo.',['1,1 L  R$ 70,00'],'pudim.png'),
   ('Bolo com cobertura','Adicional de morangos: R$ 5,00.',['16 cm  R$ 40,00'],'bolo.jpg'),
-  ('Naked cake','Acabamento delicado.',['15 cm  R$ 140,00'],None)],
+  ('Naked cake','Acabamento delicado.',['15 cm  R$ 140,00'],'naked-cake.png')],
  [('Barra recheada','Brownie / panetone.',['R$ 38,00'],'brownie.jpg'),
   ('Mega bombom','Um presente cheio de doçura.',['R$ 10,00'],'mega-bombom.png'),
-  ('Palha italiana','Para presentear ou saborear.',['R$ 12,00'],None),
-  ('Cake donut','Uma delicadeza para o Natal.',['R$ ______'],None)],
+  ('Palha italiana','Para presentear ou saborear.',['R$ 12,00'],'palha-italiana.png'),
+  ('Cake donut','Uma delicadeza para o Natal.',['R$ ______'],'cake-donut.png')],
  [('Empadão','Consulte os recheios.',['20 cm  R$ 100,00','25 cm  R$ 150,00'],'empadao.png'),
   ('Lasanha de frango','Travessa de 1,1 L.',['R$ ______'],'lasanhas.png'),
   ('Lasanha à bolonhesa','Travessa de 1,1 L.',['R$ ______'],'bolonhesa.png'),
@@ -53,4 +53,10 @@ single=f'''<!doctype html><html><head><meta charset="utf-8"></head><body style="
 mega_photo=base64.b64encode((OUT/'fotos/mega-bombom.png').read_bytes()).decode()
 mega=single.replace(photo,mega_photo).replace('top:1000px','top:600px').replace('top:1114px','top:714px').replace('top:1218px','top:818px').replace('Lasanha à bolonhesa','Mega bombom').replace('Travessa de 1,1 L.','Um presente cheio de doçura.').replace('R$ ______','R$ 10,00')
 (OUT/'mega-bombom-insercao.html').write_text(mega,encoding='utf-8')
+for filename,page,row in [('palha-italiana',2,2),('naked-cake',1,2),('cake-donut',2,3)]:
+    name,desc,prices,image=PAGES[page][row]
+    y=230+row*520 if len(PAGES[page])==3 else 200+row*400
+    encoded=base64.b64encode((OUT/'fotos'/image).read_bytes()).decode()
+    item=single.replace(photo,encoded).replace('top:1000px',f'top:{y}px').replace('top:1114px',f'top:{y+114}px').replace('top:1218px',f'top:{y+218}px').replace('Lasanha à bolonhesa',html.escape(name)).replace('Travessa de 1,1 L.',html.escape(desc)).replace('R$ ______','<br>'.join(html.escape(p) for p in prices))
+    (OUT/f'{filename}-insercao.html').write_text(item,encoding='utf-8')
 print('Created four editable right-column inserts; original sidebar remains untouched.')
