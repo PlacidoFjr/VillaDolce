@@ -1,0 +1,72 @@
+[
+  {
+    "page": 1,
+    "file": "uva.jpg",
+    "left": 32,
+    "top": 142,
+    "diameter": 104
+  },
+  {
+    "page": 1,
+    "file": "morango.jpg",
+    "left": 32,
+    "top": 266,
+    "diameter": 104
+  },
+  {
+    "page": 1,
+    "file": "limao.jpg",
+    "left": 32,
+    "top": 390,
+    "diameter": 104
+  },
+  {
+    "page": 1,
+    "file": "maracuja.jpg",
+    "left": 32,
+    "top": 514,
+    "diameter": 104
+  },
+  {
+    "page": 2,
+    "file": "pudim.png",
+    "left": 32,
+    "top": 142,
+    "diameter": 104
+  },
+  {
+    "page": 2,
+    "file": "bolo.jpg",
+    "left": 32,
+    "top": 312,
+    "diameter": 104
+  },
+  {
+    "page": 3,
+    "file": "empadao.png",
+    "left": 32,
+    "top": 142,
+    "diameter": 104
+  },
+  {
+    "page": 3,
+    "file": "lasanhas.png",
+    "left": 32,
+    "top": 282,
+    "diameter": 104
+  },
+  {
+    "page": 3,
+    "file": "salpicao.jpg",
+    "left": 32,
+    "top": 527,
+    "diameter": 104
+  },
+  {
+    "page": 4,
+    "file": "brownie.jpg",
+    "left": 32,
+    "top": 142,
+    "diameter": 104
+  }
+]

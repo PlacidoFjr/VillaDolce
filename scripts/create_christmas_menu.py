@@ -1,6 +1,7 @@
 """Product-page draft for the Christmas Canva menu; preserves the original design."""
 from pathlib import Path
 import shutil
+import json
 import pymupdf
 from PIL import Image, ImageOps, ImageDraw
 from reportlab.pdfgen import canvas
@@ -40,6 +41,7 @@ PDF = OUT / 'menu-natal-paginas-produtos-rascunho.pdf'
 c=canvas.Canvas(str(PDF), pagesize=(W,H))
 c.setTitle('Villa Dolce | Natal 2026 | Rascunho de produtos')
 c.setAuthor('Villa Dolce Ateliê')
+photo_frames=[]
 
 def text(x,y,value,font='Text',size=11,color=INK):
     c.setFillColor(HexColor(color)); c.setFont(font,size); c.drawString(x,y,value)
@@ -61,11 +63,23 @@ def base(title, subtitle, number):
     c.drawCentredString(W/2,24,str(number))
 
 def row(y,title,desc,price,image=None,height=115):
-    # Fit images into the photo region without cropping or changing the products.
+    # Circular layout masks preserve the original photo files.
     x=32
     if image:
-        c.drawImage(ImageReader(str(ASSETS/image)),32,y-91,104,94,
-                    preserveAspectRatio=True,anchor='c',mask='auto')
+        diameter=104
+        bottom=y-98
+        photo=ImageReader(str(ASSETS/image))
+        iw,ih=photo.getSize()
+        scale=max(diameter/iw,diameter/ih)
+        dw,dh=iw*scale,ih*scale
+        c.saveState()
+        mask=c.beginPath()
+        mask.circle(32+diameter/2,bottom+diameter/2,diameter/2)
+        c.clipPath(mask,stroke=0,fill=0)
+        c.drawImage(photo,32+(diameter-dw)/2,bottom+(diameter-dh)/2,dw,dh,mask='auto')
+        c.restoreState()
+        photo_frames.append({'page':c.getPageNumber(),'file':image,'left':32,
+                             'top':H-bottom-diameter,'diameter':diameter})
         x=150
     yy=y
     for value in lines(title,'Title',20,W-32-x):
@@ -79,7 +93,7 @@ def row(y,title,desc,price,image=None,height=115):
             text(x,yy,value,'Strong',11.5); yy-=16
     assert yy > y-height, (title, yy, y-height)
     c.setStrokeColor(HexColor('#d8c1aa')); c.setLineWidth(.4)
-    c.line(32,y-height+10,W-32,y-height+10)
+    c.line(32,y-height+25,W-32,y-height+25)
 
 base('Sobremesas na travessa','Quatro sabores para compartilhar à mesa.',2)
 for y,title,desc,image in [
@@ -111,6 +125,7 @@ row(345,'Palha italiana','Para presentear ou saborear.','R$ 12,00',None,105)
 row(222,'Cake donut','Uma delicadeza para o seu Natal.','R$ ______',None,105)
 text(32,69,'Imagens ilustrativas. Apresentações sujeitas à confirmação.',size=8,color=MUTED)
 c.showPage();c.save()
+(OUT/'photo-frames.json').write_text(json.dumps(photo_frames,indent=2),encoding='utf-8')
 
 doc=pymupdf.open(PDF)
 assert len(doc)==4
