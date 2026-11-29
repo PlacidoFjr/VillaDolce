@@ -13,7 +13,7 @@ PAGES=[
   ('Bolo com cobertura','Adicional de morangos: R$ 5,00.',['16 cm  R$ 40,00'],'bolo.jpg'),
   ('Naked cake','Acabamento delicado.',['15 cm  R$ 140,00'],None)],
  [('Barra recheada','Brownie / panetone.',['R$ 38,00'],'brownie.jpg'),
-  ('Mega bombom','Um presente cheio de doçura.',['R$ 10,00'],None),
+  ('Mega bombom','Um presente cheio de doçura.',['R$ 10,00'],'mega-bombom.png'),
   ('Palha italiana','Para presentear ou saborear.',['R$ 12,00'],None),
   ('Cake donut','Uma delicadeza para o Natal.',['R$ ______'],None)],
  [('Empadão','Consulte os recheios.',['20 cm  R$ 100,00','25 cm  R$ 150,00'],'empadao.png'),
@@ -50,4 +50,7 @@ single=f'''<!doctype html><html><head><meta charset="utf-8"></head><body style="
 <p style="position:absolute;left:700px;top:1218px;width:330px;height:100px;margin:0;font-family:DM Sans,Arial;font-size:30px;font-weight:700;line-height:1.4;color:#8f7e6d">R$ ______</p>
 </section></body></html>'''
 (OUT/'bolonhesa-insercao.html').write_text(single,encoding='utf-8')
+mega_photo=base64.b64encode((OUT/'fotos/mega-bombom.png').read_bytes()).decode()
+mega=single.replace(photo,mega_photo).replace('top:1000px','top:600px').replace('top:1114px','top:714px').replace('top:1218px','top:818px').replace('Lasanha à bolonhesa','Mega bombom').replace('Travessa de 1,1 L.','Um presente cheio de doçura.').replace('R$ ______','R$ 10,00')
+(OUT/'mega-bombom-insercao.html').write_text(mega,encoding='utf-8')
 print('Created four editable right-column inserts; original sidebar remains untouched.')
