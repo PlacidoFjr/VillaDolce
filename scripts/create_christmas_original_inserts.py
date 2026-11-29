@@ -1,0 +1,53 @@
+"""Editable product inserts positioned beside the original Canva's 474px sidebar."""
+from pathlib import Path
+import base64
+import html
+
+OUT=Path(__file__).resolve().parents[1]/'output/menu-natal'
+PAGES=[
+ [('Bombom de uva','Uvas, creme e chocolate.',['1 L  R$ 80,00','2 L  R$ 150,00'],'uva.jpg'),
+  ('Bombom de morango','Morangos, creme e chocolate.',['1 L  R$ 80,00','2 L  R$ 150,00'],'morango.jpg'),
+  ('Torta de limão','Cremosa, com um toque cítrico.',['1 L  R$ 80,00','2 L  R$ 150,00'],'limao.jpg'),
+  ('Maracujá com chocolate','Mousse de maracujá com chocolate.',['1 L  R$ 80,00','2 L  R$ 150,00'],'maracuja.jpg')],
+ [('Pudim','Com calda de caramelo.',['1,1 L  R$ 70,00'],'pudim.png'),
+  ('Bolo com cobertura','Adicional de morangos: R$ 5,00.',['16 cm  R$ 40,00'],'bolo.jpg'),
+  ('Naked cake','Acabamento delicado.',['15 cm  R$ 140,00'],None)],
+ [('Barra recheada','Brownie / panetone.',['R$ 38,00'],'brownie.jpg'),
+  ('Mega bombom','Um presente cheio de doçura.',['R$ 10,00'],None),
+  ('Palha italiana','Para presentear ou saborear.',['R$ 12,00'],None),
+  ('Cake donut','Uma delicadeza para o Natal.',['R$ ______'],None)],
+ [('Empadão','Consulte os recheios.',['20 cm  R$ 100,00','25 cm  R$ 150,00'],'empadao.png'),
+  ('Lasanha de frango','Travessa de 1,1 L.',['R$ ______'],'lasanhas.png'),
+  ('Lasanha à bolonhesa','Travessa de 1,1 L.',['R$ ______'],'bolonhesa.png'),
+  ('Salpicão','Para completar a ceia.',['1 kg  R$ ______'],'salpicao.jpg')]
+]
+parts=['<!doctype html><html><head><meta charset="utf-8"><style>',
+ 'body{margin:0}section{width:1080px;height:1920px;position:relative;background:#f7e6d6;overflow:hidden}p{position:absolute;margin:0;font-family:DM Sans,Arial;color:#8f7e6d;letter-spacing:0}',
+ '</style></head><body>']
+for pi,items in enumerate(PAGES):
+    parts.append(f'<section data-document-role="page" data-label="Inserto original {pi+1}">')
+    for ri,(name,desc,prices,photo) in enumerate(items):
+        y=(230+ri*520) if len(items)==3 else (200+ri*400)
+        x=700 if photo else 520
+        width=330 if photo else 510
+        if photo:
+            path=OUT/'fotos'/photo
+            mime='png' if path.suffix=='.png' else 'jpeg'
+            b64=base64.b64encode(path.read_bytes()).decode()
+            parts.append(f'<img src="data:image/{mime};base64,{b64}" style="position:absolute;left:510px;top:{y}px;width:160px;height:160px;border-radius:50%;object-fit:cover">')
+        parts.append(f'<p style="left:{x}px;top:{y}px;width:{width}px;height:108px;font-size:38px;line-height:1.2;font-weight:700">{html.escape(name)}</p>')
+        parts.append(f'<p style="left:{x}px;top:{y+114}px;width:{width}px;height:92px;font-size:28px;line-height:1.25">{html.escape(desc)}</p>')
+        parts.append(f'<p style="left:{x}px;top:{y+218}px;width:{width}px;height:100px;font-size:30px;line-height:1.4;font-weight:700">{"<br>".join(html.escape(p) for p in prices)}</p>')
+    parts.append('</section>')
+parts.append('</body></html>')
+(OUT/'insercoes-modelo-original.html').write_text('\n'.join(parts),encoding='utf-8')
+photo=base64.b64encode((OUT/'fotos/bolonhesa.png').read_bytes()).decode()
+single=f'''<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0">
+<section data-document-role="page" style="position:relative;width:1080px;height:1920px;background:#f7e6d6">
+<img src="data:image/png;base64,{photo}" style="position:absolute;left:510px;top:1000px;width:160px;height:160px;object-fit:cover;border-radius:50%">
+<p style="position:absolute;left:700px;top:1000px;width:330px;height:108px;margin:0;font-family:DM Sans,Arial;font-size:38px;font-weight:700;line-height:1.2;color:#8f7e6d">Lasanha à bolonhesa</p>
+<p style="position:absolute;left:700px;top:1114px;width:330px;height:92px;margin:0;font-family:DM Sans,Arial;font-size:28px;line-height:1.25;color:#8f7e6d">Travessa de 1,1 L.</p>
+<p style="position:absolute;left:700px;top:1218px;width:330px;height:100px;margin:0;font-family:DM Sans,Arial;font-size:30px;font-weight:700;line-height:1.4;color:#8f7e6d">R$ ______</p>
+</section></body></html>'''
+(OUT/'bolonhesa-insercao.html').write_text(single,encoding='utf-8')
+print('Created four editable right-column inserts; original sidebar remains untouched.')
