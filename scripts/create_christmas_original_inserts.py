@@ -10,23 +10,41 @@ PAGES=[
   ('Torta de limão','Cremosa, com um toque cítrico.',['1 L  R$ 80,00','2 L  R$ 150,00'],'limao.jpg'),
   ('Maracujá com chocolate','Mousse de maracujá com chocolate.',['1 L  R$ 80,00','2 L  R$ 150,00'],'maracuja.jpg')],
  [('Pudim','Com calda de caramelo.',['1,1 L  R$ 70,00'],'pudim.png'),
-  ('Bolo com cobertura','Adicional de morangos: R$ 5,00.',['16 cm  R$ 40,00'],'bolo.jpg'),
+  ('Bolo com cobertura','Adicional de morangos: R$ 5,00.',['16 cm  R$ 40,00'],'bolo-chocolate.png'),
   ('Naked cake','Acabamento delicado.',['15 cm  R$ 140,00'],'naked-cake.png')],
- [('Barra recheada','Brownie / panetone.',['R$ 38,00'],'brownie.jpg'),
+ [('Barras recheadas','Panetone ou brownie.',['R$ 38,00'],'barra-brownie.png'),
   ('Mega bombom','Um presente cheio de doçura.',['R$ 10,00'],'mega-bombom.png'),
   ('Palha italiana','Para presentear ou saborear.',['R$ 12,00'],'palha-italiana.png'),
   ('Cake donut','Uma delicadeza para o Natal.',['R$ ______'],'cake-donut.png')],
- [('Empadão','Consulte os recheios.',['20 cm  R$ 100,00','25 cm  R$ 150,00'],'empadao.png'),
+ [('Empadão','Consulte os recheios.',['20 cm  R$ 100,00','25 cm  R$ 150,00'],'empadao-redondo.png'),
   ('Lasanha de frango','Travessa de 1,1 L.',['R$ ______'],'lasanhas.png'),
   ('Lasanha à bolonhesa','Travessa de 1,1 L.',['R$ ______'],'bolonhesa.png'),
   ('Salpicão','Para completar a ceia.',['1 kg  R$ ______'],'salpicao.jpg')]
 ]
-parts=['<!doctype html><html><head><meta charset="utf-8"><style>',
+def circular_photo(filename,y):
+    path=OUT/'fotos'/filename
+    mime='png' if path.suffix=='.png' else 'jpeg'
+    encoded=base64.b64encode(path.read_bytes()).decode()
+    return f'<img src="data:image/{mime};base64,{encoded}" style="position:absolute;left:510px;top:{y}px;width:160px;height:160px;border-radius:50%;object-fit:cover">'
+
+def bar_elements():
+    elements=[]
+    for name,filename,y in [('Barra de panetone','barra-panetone.png',200),('Barra de brownie','barra-brownie.png',390)]:
+        elements.append(circular_photo(filename,y))
+        elements.append(f'<p style="left:700px;top:{y}px;width:330px;height:108px;font-size:38px;line-height:1.2;font-weight:700">{name}</p>')
+        elements.append(f'<p style="left:700px;top:{y+120}px;width:330px;height:50px;font-size:30px;line-height:1.4;font-weight:700">R$ 38,00</p>')
+    return elements
+
+header=['<!doctype html><html><head><meta charset="utf-8"><style>',
  'body{margin:0}section{width:1080px;height:1920px;position:relative;background:#f7e6d6;overflow:hidden}p{position:absolute;margin:0;font-family:DM Sans,Arial;color:#8f7e6d;letter-spacing:0}',
  '</style></head><body>']
+parts=header.copy()
 for pi,items in enumerate(PAGES):
     parts.append(f'<section data-document-role="page" data-label="Inserto original {pi+1}">')
     for ri,(name,desc,prices,photo) in enumerate(items):
+        if pi==2 and ri==0:
+            parts.extend(bar_elements())
+            continue
         y=(230+ri*520) if len(items)==3 else (200+ri*400)
         x=700 if photo else 520
         width=330 if photo else 510
@@ -59,4 +77,15 @@ for filename,page,row in [('palha-italiana',2,2),('naked-cake',1,2),('cake-donut
     encoded=base64.b64encode((OUT/'fotos'/image).read_bytes()).decode()
     item=single.replace(photo,encoded).replace('top:1000px',f'top:{y}px').replace('top:1114px',f'top:{y+114}px').replace('top:1218px',f'top:{y+218}px').replace('Lasanha à bolonhesa',html.escape(name)).replace('Travessa de 1,1 L.',html.escape(desc)).replace('R$ ______','<br>'.join(html.escape(p) for p in prices))
     (OUT/f'{filename}-insercao.html').write_text(item,encoding='utf-8')
+corrections=header.copy()
+corrections.append('<section data-document-role="page" data-label="Barras de panetone e brownie">')
+corrections.extend(bar_elements())
+corrections.append('</section>')
+(OUT/'barras-correcao.html').write_text('\n'.join(corrections+['</body></html>']),encoding='utf-8')
+for label,filename,y in [('Empadao','empadao-redondo.png',200),('Bolo com cobertura','bolo-chocolate.png',750)]:
+    section=[f'<section data-document-role="page" data-label="{label}">',circular_photo(filename,y),'</section>']
+    corrections.extend(section)
+    (OUT/f'{Path(filename).stem}-correcao.html').write_text('\n'.join(header+section+['</body></html>']),encoding='utf-8')
+corrections.append('</body></html>')
+(OUT/'correcoes-barras-empadao-bolo.html').write_text('\n'.join(corrections),encoding='utf-8')
 print('Created four editable right-column inserts; original sidebar remains untouched.')
