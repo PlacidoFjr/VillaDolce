@@ -11,7 +11,7 @@ PAGES=[
   ('Maracujá com chocolate','Mousse de maracujá com chocolate.',['1 L  R$ 80,00','2 L  R$ 150,00'],'maracuja.jpg')],
  [('Pudim','Com calda de caramelo.',['1,1 L  R$ 70,00'],'pudim.png'),
   ('Bolo com cobertura','Adicional de morangos: R$ 5,00.',['16 cm  R$ 40,00'],'bolo-chocolate.png'),
-  ('Naked cake','Acabamento delicado.',['15 cm  R$ 140,00'],'naked-cake.png')],
+  ('Naked cake','Acabamento delicado.',['15 cm  R$ 140,00'],'naked-cake-sem-topper.png')],
  [('Barras recheadas','Panetone ou brownie.',['R$ 38,00'],'barra-brownie.png'),
   ('Mega bombom','Um presente cheio de doçura.',['R$ 10,00'],'mega-bombom.png'),
   ('Palha italiana','Para presentear ou saborear.',['R$ 12,00'],'palha-italiana.png'),
@@ -114,4 +114,5 @@ for row in [2,3]:
     neighbors.append(f'<p style="left:700px;top:{y+218}px;width:330px;height:60px;font-size:30px;line-height:1.4;font-weight:700">{html.escape(prices[0])}</p>')
 (OUT/'presentes-ajuste-bombons.html').write_text('\n'.join(neighbors+['</section></body></html>']),encoding='utf-8')
 (OUT/'bombons-insercao.html').write_text('\n'.join(header+['<section data-document-role="page" data-label="Bombons">']+bombons_elements()+['</section></body></html>']),encoding='utf-8')
+(OUT/'naked-cake-foto.html').write_text('\n'.join(header+['<section data-document-role="page" data-label="Naked cake">',circular_photo('naked-cake-sem-topper.png',1270),'</section></body></html>']),encoding='utf-8')
 print('Created four editable right-column inserts; original sidebar remains untouched.')
